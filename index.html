@@ -1,0 +1,2698 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141413" />
+    <title>1440 · Time Tracker</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' width='32' height='32'%3E%3Cpath fill='%2374b044' d='m146-346-42-42 147-147-147-147 42-42 189 189-189 189Zm254 26v-60h414v60H400Z'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* ── DARK THEME (default) ────────────────────────────────── */
+      :root {
+        --bg-950: #141413;
+        --bg-900: #1c1c1a;
+        --bg-800: #2a2926;
+        --bg-700: #3d3b36;
+        --bg-600: #565349;
+        --t-500: #7a7668;
+        --t-400: #a39e90;
+        --t-300: #cdc8b8;
+        --t-200: #e0dbd0;
+        --t-100: #eae6dc;
+        --brand: #74b044;
+        --brand-light: #8cc75c;
+        --brand-dark: #679b3d;
+        --emerald: #55ca7c;
+        --amber: #f59e0b;
+        --purple: #8b5cf6;
+        --orchid: #b07cc5;
+        --red: #f87171;
+        --cyan: #34d399;
+        --sidebar-w: 224px;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+      }
+
+      /* ── LIGHT THEME ─────────────────────────────────────────── */
+      [data-theme="light"] {
+        --bg-950: #f1f5f2;
+        --bg-900: #f8fcf9;
+        --bg-800: #e3ede6;
+        --bg-700: #d3dfd6;
+        --bg-600: #bccebf;
+        --t-500: #7d8f7f;
+        --t-400: #5e6e60;
+        --t-300: #424e44;
+        --t-200: #2b3a2d;
+        --t-100: #192119;
+        --shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      }
+
+      [data-theme="light"] #toast {
+        background: #192119;
+        color: #eae6dc;
+      }
+
+      [data-theme="light"]
+        input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: none;
+        opacity: 0.5;
+      }
+
+      html,
+      body {
+        height: 100%;
+        font-family:
+          "Inter",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        background: var(--bg-950);
+        color: var(--t-100);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      #app {
+        display: flex;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* ── SIDEBAR ─────────────────────────────────────────────── */
+      #sidebar {
+        width: var(--sidebar-w);
+        min-width: var(--sidebar-w);
+        background: var(--bg-900);
+        border-right: 1px solid var(--bg-800);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 10;
+      }
+
+      .sidebar-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px;
+        border-bottom: 1px solid var(--bg-800);
+      }
+
+      .sidebar-logo svg {
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+      }
+
+      .logo-text {
+        flex: 1;
+        min-width: 0;
+      }
+      .logo-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--brand);
+        letter-spacing: -0.4px;
+        line-height: 1.1;
+      }
+      .logo-sub {
+        font-size: 10px;
+        color: var(--t-500);
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+
+      .theme-btn {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 7px;
+        color: var(--t-500);
+        display: flex;
+        align-items: center;
+        transition:
+          background 0.12s,
+          color 0.12s;
+        flex-shrink: 0;
+      }
+
+      .theme-btn:hover {
+        background: var(--bg-800);
+        color: var(--t-200);
+      }
+      .theme-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      #sidebar nav {
+        flex: 1;
+        padding: 10px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        overflow-y: auto;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        color: var(--t-400);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        width: 100%;
+        text-align: left;
+        transition:
+          background 0.12s,
+          color 0.12s;
+      }
+
+      .nav-item:hover {
+        background: var(--bg-800);
+        color: var(--t-200);
+      }
+
+      .nav-item.active {
+        background: color-mix(in srgb, var(--brand) 14%, transparent);
+        color: var(--brand-light);
+      }
+
+      [data-theme="light"] .nav-item.active {
+        color: var(--brand-dark);
+      }
+
+      .nav-item svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        opacity: 0.8;
+      }
+      .nav-item.active svg {
+        opacity: 1;
+      }
+
+      .nav-sep {
+        height: 1px;
+        background: var(--bg-800);
+        margin: 6px 10px;
+      }
+
+      .sidebar-footer {
+        padding: 12px 16px;
+        border-top: 1px solid var(--bg-800);
+      }
+
+      .sb-date {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--t-400);
+      }
+      .sb-sub {
+        font-size: 11px;
+        color: var(--t-500);
+        margin-top: 1px;
+      }
+
+      /* ── MAIN ────────────────────────────────────────────────── */
+      #main {
+        flex: 1;
+        overflow-y: auto;
+        background: var(--bg-950);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .view {
+        padding: 28px 32px;
+        max-width: 1120px;
+        width: 100%;
+      }
+
+      .view-header {
+        margin-bottom: 24px;
+      }
+
+      .view-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--t-100);
+        letter-spacing: -0.5px;
+      }
+
+      .view-subtitle {
+        font-size: 13px;
+        color: var(--t-500);
+        margin-top: 3px;
+      }
+
+      /* ── CARDS ───────────────────────────────────────────────── */
+      .card {
+        background: var(--bg-900);
+        border: 1px solid var(--bg-800);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .card-title {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--t-500);
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        margin-bottom: 14px;
+      }
+
+      /* ── GRIDS ───────────────────────────────────────────────── */
+      .g2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .g3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+      }
+      .g4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+
+      /* ── STAT CARDS ──────────────────────────────────────────── */
+      .stat-card {
+        background: var(--bg-900);
+        border: 1px solid var(--bg-800);
+        border-radius: 12px;
+        padding: 16px 18px;
+      }
+
+      .stat-lbl {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--t-500);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+      }
+
+      .stat-val {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--t-100);
+        letter-spacing: -0.5px;
+        line-height: 1;
+      }
+
+      .stat-val small {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--t-500);
+        margin-left: 4px;
+      }
+      .stat-sub {
+        font-size: 11.5px;
+        color: var(--t-500);
+        margin-top: 4px;
+      }
+
+      /* ── GAUGE ───────────────────────────────────────────────── */
+      .gauge-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .gauge-ring {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        flex-shrink: 0;
+      }
+      .gauge-ring svg {
+        width: 180px;
+        height: 180px;
+      }
+
+      .gauge-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .gauge-num {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--t-100);
+        letter-spacing: -1px;
+        line-height: 1;
+      }
+      .gauge-unit {
+        font-size: 11px;
+        color: var(--t-500);
+        margin-top: 3px;
+      }
+      .gauge-pct {
+        font-size: 10px;
+        color: var(--t-500);
+        margin-top: 1px;
+      }
+
+      /* ── CATEGORY BARS ───────────────────────────────────────── */
+      .cat-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .cat-row:last-child {
+        margin-bottom: 0;
+      }
+
+      .cat-row-lbl {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 110px;
+        flex-shrink: 0;
+      }
+      .cat-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .cat-lbl {
+        font-size: 12px;
+        color: var(--t-300);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .cat-track {
+        flex: 1;
+        height: 6px;
+        background: var(--bg-800);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .cat-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.6s ease;
+      }
+      .cat-min {
+        font-size: 12px;
+        color: var(--t-500);
+        width: 58px;
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      /* ── ACTIVITY ITEMS ──────────────────────────────────────── */
+      .act-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .act-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        background: var(--bg-900);
+        border: 1px solid var(--bg-800);
+        border-radius: 10px;
+        transition: border-color 0.12s;
+      }
+
+      .act-item:hover {
+        border-color: var(--bg-700);
+      }
+
+      .act-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .act-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .act-name {
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--t-200);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .act-meta {
+        font-size: 11px;
+        color: var(--t-500);
+        margin-top: 1px;
+      }
+
+      .act-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+
+      .act-dur {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--t-300);
+        min-width: 62px;
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .act-actions {
+        display: flex;
+        gap: 2px;
+        opacity: 0;
+        transition: opacity 0.12s;
+      }
+      .act-item:hover .act-actions {
+        opacity: 1;
+      }
+
+      .icon-btn {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 6px;
+        color: var(--t-500);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          background 0.12s,
+          color 0.12s;
+      }
+
+      .icon-btn:hover {
+        background: var(--bg-800);
+        color: var(--t-200);
+      }
+      .icon-btn.del:hover {
+        background: rgba(248, 113, 113, 0.15);
+        color: var(--red);
+      }
+
+      /* ── FORMS ───────────────────────────────────────────────── */
+      .fg {
+        margin-bottom: 16px;
+      }
+
+      .fl {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--t-400);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+      }
+
+      .fi,
+      .fs,
+      .fta {
+        width: 100%;
+        background: var(--bg-800);
+        border: 1px solid var(--bg-700);
+        border-radius: 8px;
+        padding: 9px 12px;
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--t-100);
+        transition: border-color 0.15s;
+        outline: none;
+      }
+
+      .fi::placeholder,
+      .fta::placeholder {
+        color: var(--t-500);
+      }
+      .fi:focus,
+      .fs:focus,
+      .fta:focus {
+        border-color: var(--brand);
+      }
+
+      .fs {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7668' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        padding-right: 32px;
+        cursor: pointer;
+      }
+
+      .fs option {
+        background: var(--bg-800);
+        color: var(--t-100);
+      }
+      .fta {
+        resize: vertical;
+        min-height: 76px;
+      }
+
+      .dur-toggle {
+        display: flex;
+        background: var(--bg-800);
+        border-radius: 8px;
+        padding: 3px;
+        gap: 2px;
+        width: fit-content;
+        margin-bottom: 8px;
+      }
+
+      .dur-toggle button {
+        border: none;
+        background: transparent;
+        color: var(--t-500);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition:
+          background 0.12s,
+          color 0.12s;
+      }
+
+      .dur-toggle button.on {
+        background: var(--brand);
+        color: #fff;
+      }
+
+      /* ── BUTTONS ─────────────────────────────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        border: none;
+        transition:
+          background 0.12s,
+          color 0.12s;
+      }
+
+      .btn-p {
+        background: var(--brand);
+        color: #fff;
+      }
+      .btn-p:hover {
+        background: var(--brand-light);
+      }
+
+      .btn-s {
+        background: var(--bg-800);
+        color: var(--t-300);
+        border: 1px solid var(--bg-700);
+      }
+
+      .btn-s:hover {
+        background: var(--bg-700);
+        color: var(--t-100);
+      }
+
+      /* ── CHIPS ───────────────────────────────────────────────── */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1.5px solid transparent;
+        background: var(--bg-800);
+        color: var(--t-400);
+        transition:
+          border-color 0.12s,
+          color 0.12s;
+      }
+
+      .chip:hover {
+        color: inherit;
+        border-color: currentColor;
+      }
+      .chip.on {
+        border-color: currentColor;
+      }
+
+      /* ── EMPTY STATE ─────────────────────────────────────────── */
+      .empty {
+        text-align: center;
+        padding: 32px 20px;
+        color: var(--t-500);
+      }
+
+      .empty svg {
+        width: 38px;
+        height: 38px;
+        margin: 0 auto 10px;
+        opacity: 0.25;
+        display: block;
+      }
+      .empty p {
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      /* ── CHARTS ──────────────────────────────────────────────── */
+      .chart-box {
+        position: relative;
+        height: 240px;
+      }
+      .chart-box.tall {
+        height: 290px;
+      }
+
+      /* ── TABS ────────────────────────────────────────────────── */
+      .tabs {
+        display: flex;
+        gap: 3px;
+        background: var(--bg-800);
+        padding: 4px;
+        border-radius: 10px;
+        width: fit-content;
+        margin-bottom: 20px;
+      }
+
+      .tab {
+        border: none;
+        background: transparent;
+        color: var(--t-500);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition:
+          background 0.12s,
+          color 0.12s;
+      }
+
+      .tab.on {
+        background: var(--bg-700);
+        color: var(--t-100);
+      }
+
+      /* ── CHECKLIST ───────────────────────────────────────────── */
+      .ck-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--bg-800);
+      }
+
+      .ck-item:last-child {
+        border-bottom: none;
+      }
+
+      .ck-cb {
+        width: 18px;
+        height: 18px;
+        min-width: 18px;
+        border-radius: 5px;
+        border: 2px solid var(--bg-600);
+        cursor: pointer;
+        appearance: none;
+        position: relative;
+        transition:
+          background 0.12s,
+          border-color 0.12s;
+        margin-top: 1px;
+      }
+
+      .ck-cb:checked {
+        background: var(--brand);
+        border-color: var(--brand);
+      }
+
+      .ck-cb:checked::after {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 1px;
+        width: 8px;
+        height: 5px;
+        border: 2px solid #fff;
+        border-top: none;
+        border-right: none;
+        transform: rotate(-45deg);
+      }
+
+      /* ── GUIDE CARDS ─────────────────────────────────────────── */
+      .guide-level {
+        display: flex;
+        gap: 16px;
+        padding: 18px;
+        background: var(--bg-900);
+        border: 1px solid var(--bg-800);
+        border-radius: 12px;
+        margin-bottom: 12px;
+        transition: border-color 0.12s;
+      }
+
+      .guide-level:hover {
+        border-color: var(--bg-700);
+      }
+
+      .guide-num {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+        background: color-mix(in srgb, var(--brand) 15%, transparent);
+        color: var(--brand);
+      }
+
+      .guide-body {
+        flex: 1;
+      }
+
+      .guide-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--t-100);
+        margin-bottom: 4px;
+      }
+
+      .guide-desc {
+        font-size: 13px;
+        color: var(--t-400);
+        line-height: 1.6;
+      }
+
+      .guide-tag {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--brand) 12%, transparent);
+        color: var(--brand);
+      }
+
+      /* ── PROJECTION ──────────────────────────────────────────── */
+      .proj-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 18px;
+        background: var(--bg-900);
+        border: 1px solid var(--bg-800);
+        border-radius: 10px;
+        margin-bottom: 10px;
+      }
+
+      .proj-item:last-child {
+        margin-bottom: 0;
+      }
+
+      .proj-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .proj-cat-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--t-200);
+      }
+      .proj-week-row {
+        font-size: 12px;
+        color: var(--t-500);
+        margin-top: 3px;
+      }
+
+      .proj-years {
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .proj-years-num {
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        line-height: 1;
+      }
+
+      .proj-years-lbl {
+        font-size: 11px;
+        color: var(--t-500);
+        margin-top: 2px;
+      }
+
+      .proj-bar-row {
+        margin-top: 8px;
+      }
+
+      .insight-card {
+        background: color-mix(in srgb, var(--brand) 8%, transparent);
+        border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: var(--t-300);
+        line-height: 1.6;
+      }
+
+      .insight-card strong {
+        color: var(--brand);
+      }
+
+      /* ── MISC ────────────────────────────────────────────────── */
+      .sep {
+        height: 1px;
+        background: var(--bg-800);
+        margin: 12px 0;
+      }
+      .sec-lbl {
+        font-size: 10.5px;
+        font-weight: 600;
+        color: var(--t-500);
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        margin-bottom: 10px;
+        margin-top: 22px;
+      }
+
+      .alert-info {
+        background: rgba(34, 197, 94, 0.07);
+        border: 1px solid rgba(34, 197, 94, 0.18);
+        border-left: 3px solid var(--brand);
+        border-radius: 8px;
+        padding: 11px 14px;
+        font-size: 12.5px;
+        color: var(--t-400);
+        line-height: 1.5;
+        margin-bottom: 16px;
+      }
+
+      .breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .bd-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+      }
+
+      .bd-lbl {
+        color: var(--t-500);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .bd-val {
+        font-weight: 600;
+        color: var(--t-300);
+      }
+
+      /* ── TOAST ───────────────────────────────────────────────── */
+      #toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: var(--bg-700);
+        color: var(--t-100);
+        padding: 11px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 0.22s,
+          transform 0.22s;
+        pointer-events: none;
+        border-left: 3px solid var(--brand);
+        max-width: 310px;
+        z-index: 999;
+      }
+
+      #toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* ── SCROLLBAR ───────────────────────────────────────────── */
+      ::-webkit-scrollbar {
+        width: 5px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--bg-700);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--bg-600);
+      }
+
+      /* ── INPUTS ──────────────────────────────────────────────── */
+      input[type="number"]::-webkit-outer-spin-button,
+      input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      input[type="number"] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+      }
+      input[type="date"]::-webkit-calendar-picker-indicator {
+        filter: invert(0.5);
+        cursor: pointer;
+      }
+
+      /* ── RESPONSIVE ──────────────────────────────────────────── */
+      @media (max-width: 780px) {
+        :root {
+          --sidebar-w: 52px;
+        }
+        .logo-text,
+        .nav-item span,
+        .sb-date,
+        .sb-sub {
+          display: none;
+        }
+        .sidebar-logo {
+          justify-content: space-between;
+          padding: 12px 8px;
+        }
+        .view {
+          padding: 20px 16px;
+        }
+        .g4 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .g3 {
+          grid-template-columns: 1fr;
+        }
+        .g2 {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <div class="sidebar-logo">
+          <svg viewBox="0 -960 960 960" xmlns="http://www.w3.org/2000/svg">
+            <path
+              fill="#74b044"
+              d="m146-346-42-42 147-147-147-147 42-42 189 189-189 189Zm254 26v-60h414v60H400Z"
+            />
+          </svg>
+          <div class="logo-text">
+            <div class="logo-title">1440</div>
+            <div class="logo-sub">Time Tracker</div>
+          </div>
+          <button
+            class="theme-btn"
+            id="theme-btn"
+            onclick="toggleTheme()"
+            title="Toggle light/dark theme"
+          ></button>
+        </div>
+        <nav id="nav"></nav>
+        <div class="sidebar-footer">
+          <div class="sb-date" id="sb-date"></div>
+          <div class="sb-sub">1440 min / day</div>
+        </div>
+      </aside>
+      <main id="main"></main>
+    </div>
+    <div id="toast"></div>
+
+    <script>
+      // ═══════════════════════════════════════════════════════════════
+      // CONSTANTS
+      // ═══════════════════════════════════════════════════════════════
+      const SK = "tracker_1440_v2";
+
+      const CATS = [
+        {
+          id: "work",
+          name: "Work",
+          color: "#74b044",
+          bg: "rgba(34,197,94,.15)",
+        },
+        {
+          id: "health",
+          name: "Health",
+          color: "#74b044",
+          bg: "rgba(16,185,129,.15)",
+        },
+        {
+          id: "learning",
+          name: "Learning",
+          color: "#8b5cf6",
+          bg: "rgba(139,92,246,.15)",
+        },
+        {
+          id: "leisure",
+          name: "Leisure",
+          color: "#f59e0b",
+          bg: "rgba(245,158,11,.15)",
+        },
+        {
+          id: "home",
+          name: "Home",
+          color: "#b07cc5",
+          bg: "rgba(176,124,197,.15)",
+        },
+        {
+          id: "social",
+          name: "Social",
+          color: "#34d399",
+          bg: "rgba(52,211,153,.15)",
+        },
+        {
+          id: "sleep",
+          name: "Sleep",
+          color: "#565349",
+          bg: "rgba(86,83,73,.15)",
+        },
+        {
+          id: "other",
+          name: "Other",
+          color: "#a39e90",
+          bg: "rgba(163,158,144,.15)",
+        },
+      ];
+
+      const VIEWS_MAIN = [
+        { id: "today", label: "Today", icon: iClock() },
+        { id: "log", label: "Log", icon: iPlus() },
+        { id: "history", label: "History", icon: iList() },
+        { id: "analytics", label: "Charts", icon: iChart() },
+        { id: "weekly", label: "Weekly", icon: iCalendar() },
+        { id: "projection", label: "Projection", icon: iTrend() },
+      ];
+
+      const VIEWS_EXTRA = [{ id: "guide", label: "Guide", icon: iBook() }];
+
+      // ═══════════════════════════════════════════════════════════════
+      // STATE
+      // ═══════════════════════════════════════════════════════════════
+      const S = {
+        view: "today",
+        activities: [],
+        unit: "min",
+        editId: null,
+        histF: { cat: "", from: "", to: "" },
+        aTab: "category",
+        wChecks: {},
+      };
+
+      // ═══════════════════════════════════════════════════════════════
+      // STORAGE
+      // ═══════════════════════════════════════════════════════════════
+      function load() {
+        try {
+          const d = JSON.parse(localStorage.getItem(SK) || "{}");
+          S.activities = d.activities || [];
+          S.wChecks = d.wChecks || {};
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(
+            SK,
+            JSON.stringify({ activities: S.activities, wChecks: S.wChecks }),
+          );
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // THEME
+      // ═══════════════════════════════════════════════════════════════
+      function loadTheme() {
+        const t = localStorage.getItem("tracker_theme") || "light";
+        document.documentElement.dataset.theme = t;
+      }
+
+      function toggleTheme() {
+        const cur = document.documentElement.dataset.theme;
+        const next = cur === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem("tracker_theme", next);
+        renderThemeBtn();
+        if (S.view === "analytics") {
+          destroyCharts();
+          initCharts();
+        }
+      }
+
+      function renderThemeBtn() {
+        const isDark = document.documentElement.dataset.theme !== "light";
+        const btn = document.getElementById("theme-btn");
+        if (btn) btn.innerHTML = isDark ? iSun() : iMoon();
+      }
+
+      function chartTheme() {
+        const isDark = document.documentElement.dataset.theme !== "light";
+        return isDark
+          ? {
+              grid: "#2a2926",
+              tick: "#7a7668",
+              ttBg: "#1c1c1a",
+              ttBord: "#3d3b36",
+              ttTitle: "#eae6dc",
+              ttBody: "#a39e90",
+              defColor: "#7a7668",
+            }
+          : {
+              grid: "#ddd8cc",
+              tick: "#8a8274",
+              ttBg: "#faf8f3",
+              ttBord: "#ddd8cc",
+              ttTitle: "#1c1916",
+              ttBody: "#65605a",
+              defColor: "#8a8274",
+            };
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // UTILITIES
+      // ═══════════════════════════════════════════════════════════════
+      const today = () => new Date().toISOString().slice(0, 10);
+
+      function fmtMin(m) {
+        if (m <= 0) return "0m";
+        const h = Math.floor(m / 60),
+          r = m % 60;
+        return h > 0 ? (r > 0 ? `${h}h ${r}m` : `${h}h`) : `${r}m`;
+      }
+
+      function fmtDate(s) {
+        return new Date(s + "T12:00:00").toLocaleDateString("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+        });
+      }
+
+      function fmtDateFull(s) {
+        return new Date(s + "T12:00:00").toLocaleDateString("en-US", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+      }
+
+      const cat = (id) =>
+        CATS.find((c) => c.id === id) || CATS[CATS.length - 1];
+      const uid = () =>
+        Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      const esc = (s) =>
+        String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      function actsForDate(d) {
+        return S.activities.filter((a) => a.date === d);
+      }
+      function actsForRange(f, t) {
+        return S.activities.filter((a) => a.date >= f && a.date <= t);
+      }
+
+      function catMap(acts) {
+        return acts.reduce((m, a) => {
+          m[a.category] = (m[a.category] || 0) + a.minutes;
+          return m;
+        }, {});
+      }
+
+      function totalMin(acts) {
+        return acts.reduce((s, a) => s + a.minutes, 0);
+      }
+
+      function last7() {
+        return Array.from({ length: 7 }, (_, i) => {
+          const d = new Date();
+          d.setDate(d.getDate() - (6 - i));
+          return d.toISOString().slice(0, 10);
+        });
+      }
+
+      function weekRange(off = 0) {
+        const n = new Date(),
+          day = n.getDay();
+        const mon = new Date(n);
+        mon.setDate(n.getDate() - ((day + 6) % 7) + off * 7);
+        mon.setHours(0, 0, 0, 0);
+        const sun = new Date(mon);
+        sun.setDate(mon.getDate() + 6);
+        return {
+          s: mon.toISOString().slice(0, 10),
+          e: sun.toISOString().slice(0, 10),
+        };
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // ICONS
+      // ═══════════════════════════════════════════════════════════════
+      function svg(d, extra = "") {
+        return `<svg ${extra} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+      }
+
+      function iClock() {
+        return svg('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>');
+      }
+      function iPlus() {
+        return svg(
+          '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+        );
+      }
+      function iList() {
+        return svg(
+          '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+        );
+      }
+      function iChart() {
+        return svg(
+          '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>',
+        );
+      }
+      function iCalendar() {
+        return svg(
+          '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+        );
+      }
+      function iTrend() {
+        return svg(
+          '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+        );
+      }
+      function iBook() {
+        return svg(
+          '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+        );
+      }
+      function iTrash() {
+        return svg(
+          '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/>',
+          'width="14" height="14"',
+        );
+      }
+      function iEdit() {
+        return svg(
+          '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+          'width="14" height="14"',
+        );
+      }
+      function iSun() {
+        return svg(
+          '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+        );
+      }
+      function iMoon() {
+        return svg(
+          '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+        );
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // SIDEBAR
+      // ═══════════════════════════════════════════════════════════════
+      function renderSidebar() {
+        const allViews = [...VIEWS_MAIN, ...VIEWS_EXTRA];
+        const mainItems = VIEWS_MAIN.map(
+          (v) =>
+            `<button class="nav-item${S.view === v.id ? " active" : ""}" onclick="go('${v.id}')">${v.icon}<span>${v.label}</span></button>`,
+        ).join("");
+
+        const extraItems = VIEWS_EXTRA.map(
+          (v) =>
+            `<button class="nav-item${S.view === v.id ? " active" : ""}" onclick="go('${v.id}')">${v.icon}<span>${v.label}</span></button>`,
+        ).join("");
+
+        document.getElementById("nav").innerHTML =
+          mainItems + '<div class="nav-sep"></div>' + extraItems;
+
+        document.getElementById("sb-date").textContent =
+          new Date().toLocaleDateString("en-US", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+          });
+
+        renderThemeBtn();
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // NAVIGATION
+      // ═══════════════════════════════════════════════════════════════
+      function go(view) {
+        if (view !== "log") S.editId = null;
+        S.view = view;
+        render();
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // RENDER DISPATCH
+      // ═══════════════════════════════════════════════════════════════
+      function render() {
+        renderSidebar();
+        const m = document.getElementById("main");
+        destroyCharts();
+        switch (S.view) {
+          case "today":
+            m.innerHTML = vToday();
+            break;
+          case "log":
+            m.innerHTML = vLog();
+            break;
+          case "history":
+            m.innerHTML = vHistory();
+            break;
+          case "analytics":
+            m.innerHTML = vAnalytics();
+            break;
+          case "weekly":
+            m.innerHTML = vWeekly();
+            break;
+          case "projection":
+            m.innerHTML = vProjection();
+            break;
+          case "guide":
+            m.innerHTML = vGuide();
+            break;
+        }
+        if (S.view === "analytics") initCharts();
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // VIEW: TODAY
+      // ═══════════════════════════════════════════════════════════════
+      function vToday() {
+        const td = today();
+        const acts = actsForDate(td);
+        const total = totalMin(acts);
+        const cm = catMap(acts);
+        const pct = Math.min(total / 1440, 1);
+        const r = 76,
+          circ = 2 * Math.PI * r,
+          dash = pct * circ;
+
+        const catsWithData = CATS.filter((c) => cm[c.id]).sort(
+          (a, b) => cm[b.id] - cm[a.id],
+        );
+
+        return `<div class="view">
+    <div class="view-header">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div>
+          <h1 class="view-title">Today</h1>
+          <p class="view-subtitle">${fmtDateFull(td)}</p>
+        </div>
+        <button class="btn btn-p" onclick="go('log')">
+          ${iPlus().replace("viewBox", 'width="14" height="14" viewBox')} Log Activity
+        </button>
+      </div>
+    </div>
+
+    <div class="g4" style="margin-bottom:16px">
+      <div class="stat-card">
+        <div class="stat-lbl">Tracked</div>
+        <div class="stat-val" style="color:var(--brand)">${total}<small>min</small></div>
+        <div class="stat-sub">${fmtMin(total)} of 1440</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Activities</div>
+        <div class="stat-val">${acts.length}</div>
+        <div class="stat-sub">logged today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Untracked</div>
+        <div class="stat-val">${1440 - total}<small>min</small></div>
+        <div class="stat-sub">${fmtMin(1440 - total)} remaining</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Categories</div>
+        <div class="stat-val">${Object.keys(cm).length}</div>
+        <div class="stat-sub">life areas active</div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title">1440-Minute Budget</div>
+        <div class="gauge-wrap">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 180 180">
+              <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--bg-800)" stroke-width="12"/>
+              <circle cx="90" cy="90" r="${r}" fill="none"
+                stroke="#74b044" stroke-width="12"
+                stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}"
+                stroke-linecap="round"
+                transform="rotate(-90 90 90)"/>
+            </svg>
+            <div class="gauge-center">
+              <div class="gauge-num">${total}</div>
+              <div class="gauge-unit">/ 1440 min</div>
+              <div class="gauge-pct">${Math.round(pct * 100)}% of the day</div>
+            </div>
+          </div>
+          <div class="breakdown" style="width:100%">
+            <div class="bd-row">
+              <span class="bd-lbl"><span style="width:8px;height:8px;border-radius:50%;background:#565349;display:inline-block"></span>Sleep (ref. 8h)</span>
+              <span class="bd-val">480 min</span>
+            </div>
+            <div class="bd-row">
+              <span class="bd-lbl"><span style="width:8px;height:8px;border-radius:50%;background:#a39e90;display:inline-block"></span>Basic needs (2h)</span>
+              <span class="bd-val">120 min</span>
+            </div>
+            <div class="sep"></div>
+            <div class="bd-row">
+              <span class="bd-lbl" style="font-weight:600;color:var(--t-300)">Net available budget</span>
+              <span class="bd-val" style="color:var(--brand)">840 min</span>
+            </div>
+            <div class="bd-row" style="margin-top:3px">
+              <span class="bd-lbl">Tracked today</span>
+              <span class="bd-val" style="color:var(--brand)">${total} min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Category Breakdown</div>
+        ${
+          catsWithData.length === 0
+            ? `<div class="empty"><p>No activities yet.<br>Click "Log Activity" to start.</p></div>`
+            : catsWithData
+                .map((c) => {
+                  const min = cm[c.id];
+                  const w = Math.round((min / Math.max(total, 1)) * 100);
+                  return `<div class="cat-row">
+                <div class="cat-row-lbl"><span class="cat-dot" style="background:${c.color}"></span><span class="cat-lbl">${c.name}</span></div>
+                <div class="cat-track"><div class="cat-fill" style="width:${w}%;background:${c.color}"></div></div>
+                <span class="cat-min">${fmtMin(min)}</span>
+              </div>`;
+                })
+                .join("")
+        }
+      </div>
+    </div>
+
+    <div class="sec-lbl">Today's Activities</div>
+    <div class="act-list">
+      ${
+        acts.length === 0
+          ? `<div class="empty">${iClock().replace("viewBox", 'width="38" height="38" viewBox')}<p>No activities logged today.</p></div>`
+          : [...acts]
+              .reverse()
+              .map((a) => actItem(a))
+              .join("")
+      }
+    </div>
+  </div>`;
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // ACTIVITY ITEM
+      // ═══════════════════════════════════════════════════════════════
+      function actItem(a, showDate = false) {
+        const c = cat(a.category);
+        return `<div class="act-item">
+    <span class="act-dot" style="background:${c.color}"></span>
+    <div class="act-body">
+      <div class="act-name">${esc(a.name)}</div>
+      ${showDate ? `<div class="act-meta">${fmtDate(a.date)}</div>` : ""}
+      ${a.note ? `<div class="act-meta">${esc(a.note)}</div>` : ""}
+    </div>
+    <span class="act-badge" style="background:${c.bg};color:${c.color}">${c.name}</span>
+    <div class="act-dur">${fmtMin(a.minutes)}</div>
+    <div class="act-actions">
+      <button class="icon-btn" title="Edit" onclick="startEdit('${a.id}')">${iEdit()}</button>
+      <button class="icon-btn del" title="Delete" onclick="delAct('${a.id}')">${iTrash()}</button>
+    </div>
+  </div>`;
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // VIEW: LOG
+      // ═══════════════════════════════════════════════════════════════
+      function vLog() {
+        const ea = S.editId
+          ? S.activities.find((a) => a.id === S.editId)
+          : null;
+        const td = today();
+        const isHr = S.unit === "hr";
+        let durVal = "";
+        if (ea) {
+          durVal = isHr ? +(ea.minutes / 60).toFixed(2) : ea.minutes;
+        }
+
+        return `<div class="view">
+    <div class="view-header">
+      <h1 class="view-title">${ea ? "Edit Activity" : "Log Activity"}</h1>
+      <p class="view-subtitle">Track your time by minutes or hours — converts automatically</p>
+    </div>
+
+    <div class="card" style="max-width:560px">
+      <form id="aform" onsubmit="submitAct(event)">
+        <div class="fg">
+          <label class="fl">Activity Name</label>
+          <input class="fi" id="f-name" type="text"
+            placeholder="e.g. Team meeting, Workout, Reading…"
+            value="${ea ? esc(ea.name) : ""}" required autocomplete="off">
+        </div>
+
+        <div class="fg">
+          <label class="fl">Category</label>
+          <div class="chips" id="cat-chips">
+            ${CATS.map(
+              (c) => `
+              <button type="button" class="chip${(ea?.category || "") == c.id ? " on" : ""}"
+                style="color:${c.color}" data-cat="${c.id}" onclick="pickCat('${c.id}')">
+                <span class="cat-dot" style="background:${c.color}"></span>${c.name}
+              </button>`,
+            ).join("")}
+          </div>
+          <input type="hidden" id="f-cat" value="${ea ? ea.category : ""}">
+        </div>
+
+        <div class="fg">
+          <label class="fl">Duration</label>
+          <div class="dur-toggle">
+            <button type="button" id="u-min" class="${!isHr ? "on" : ""}" onclick="setUnit('min')">Minutes</button>
+            <button type="button" id="u-hr"  class="${isHr ? "on" : ""}"  onclick="setUnit('hr')">Hours</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <input class="fi" id="f-dur" type="number"
+              placeholder="${isHr ? "e.g. 1.5" : "e.g. 90"}"
+              min="${isHr ? 0.05 : 1}" step="${isHr ? 0.25 : 1}"
+              value="${durVal}" required style="max-width:150px"
+              oninput="previewDur()">
+            <span style="color:var(--t-500);font-size:13px">${isHr ? "hours" : "minutes"}</span>
+            <span id="dur-prev" style="color:var(--brand);font-size:13px;font-weight:600"></span>
+          </div>
+        </div>
+
+        <div class="fg">
+          <label class="fl">Date</label>
+          <input class="fi" id="f-date" type="date"
+            value="${ea ? ea.date : td}" max="${td}" style="max-width:190px">
+        </div>
+
+        <div class="fg">
+          <label class="fl">Note <span style="color:var(--t-500);font-weight:400;text-transform:none;font-size:11px">(optional)</span></label>
+          <textarea class="fta" id="f-note" placeholder="Context, outcome, reflection…">${ea ? esc(ea.note || "") : ""}</textarea>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:4px">
+          <button type="submit" class="btn btn-p">${ea ? "Save Changes" : "Log Activity"}</button>
+          ${ea ? `<button type="button" class="btn btn-s" onclick="cancelEdit()">Cancel</button>` : ""}
+        </div>
+      </form>
+    </div>
+
+    <div class="sec-lbl">Recent Activities</div>
+    <div class="act-list" style="max-width:560px">
+      ${
+        S.activities.length === 0
+          ? `<p style="color:var(--t-500);font-size:13px">No activities yet</p>`
+          : [...S.activities]
+              .reverse()
+              .slice(0, 6)
+              .map((a) => actItem(a, true))
+              .join("")
+      }
+    </div>
+  </div>`;
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // VIEW: HISTORY
+      // ═══════════════════════════════════════════════════════════════
+      function vHistory() {
+        let acts = [...S.activities];
+        const f = S.histF;
+        if (f.cat) acts = acts.filter((a) => a.category === f.cat);
+        if (f.from) acts = acts.filter((a) => a.date >= f.from);
+        if (f.to) acts = acts.filter((a) => a.date <= f.to);
+        acts.sort(
+          (a, b) => b.date.localeCompare(a.date) || b.timestamp - a.timestamp,
+        );
+        const total = totalMin(acts);
+
+        return `<div class="view">
+    <div class="view-header">
+      <h1 class="view-title">History</h1>
+      <p class="view-subtitle">${acts.length} activities · ${fmtMin(total)} total</p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <div>
+          <div class="fl" style="margin-bottom:4px">Category</div>
+          <select class="fs" style="width:155px" onchange="setHF('cat',this.value)">
+            <option value="">All</option>
+            ${CATS.map((c) => `<option value="${c.id}"${f.cat === c.id ? " selected" : ""}>${c.name}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <div class="fl" style="margin-bottom:4px">From</div>
+          <input type="date" class="fi" style="width:155px" value="${f.from}" onchange="setHF('from',this.value)">
+        </div>
+        <div>
+          <div class="fl" style="margin-bottom:4px">To</div>
+          <input type="date" class="fi" style="width:155px" value="${f.to}" max="${today()}" onchange="setHF('to',this.value)">
+        </div>
+        <button class="btn btn-s" onclick="clearHF()">Clear</button>
+      </div>
+    </div>
+
+    <div class="act-list">
+      ${
+        acts.length === 0
+          ? `<div class="empty">${iList().replace("viewBox", 'width="38" height="38" viewBox')}<p>No activities match the current filters</p></div>`
+          : acts.map((a) => actItem(a, true)).join("")
+      }
+    </div>
+  </div>`;
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // VIEW: CHARTS
+      // ═══════════════════════════════════════════════════════════════
+      function vAnalytics() {
+        const tab = S.aTab;
+        return `<div class="view">
+    <div class="view-header">
+      <h1 class="view-title">Charts</h1>
+      <p class="view-subtitle">Visualize your time patterns</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab${tab === "category" ? " on" : ""}" onclick="setATab('category')">By Category</button>
+      <button class="tab${tab === "daily" ? " on" : ""}"    onclick="setATab('daily')">Last 7 Days</button>
+      <button class="tab${tab === "trend" ? " on" : ""}"    onclick="setATab('trend')">30-Day Trend</button>
+    </div>
+
+    ${tab === "category" ? tCategory() : ""}
+    ${tab === "daily" ? tDaily() : ""}
+    ${tab === "trend" ? tTrend() : ""}
+  </div>`;
+      }
+
+      function tCategory() {
+        const cm = catMap(S.activities);
+        const total = Object.values(cm).reduce((s, v) => s + v, 0);
+        const cats = CATS.filter((c) => cm[c.id]).sort(
+          (a, b) => cm[b.id] - cm[a.id],
+        );
+
+        return `<div class="g2">
+    <div class="card">
+      <div class="card-title">Total Distribution by Category</div>
+      ${
+        total === 0
+          ? `<div class="empty"><p>No data logged yet</p></div>`
+          : `<div class="chart-box"><canvas id="ch-donut"></canvas></div>`
+      }
+    </div>
+    <div class="card">
+      <div class="card-title">Minutes Breakdown</div>
+      ${
+        cats
+          .map((c) => {
+            const min = cm[c.id];
+            const w = total > 0 ? Math.round((min / total) * 100) : 0;
+            return `<div class="cat-row">
+          <div class="cat-row-lbl"><span class="cat-dot" style="background:${c.color}"></span><span class="cat-lbl">${c.name}</span></div>
+          <div class="cat-track"><div class="cat-fill" style="width:${w}%;background:${c.color}"></div></div>
+          <span class="cat-min">${fmtMin(min)}</span>
+        </div>`;
+          })
+          .join("") ||
+        `<p style="color:var(--t-500);font-size:13px">No data yet</p>`
+      }
+      ${
+        total > 0
+          ? `
+        <div class="sep"></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px">
+          <span style="color:var(--t-500)">Total tracked</span>
+          <span style="font-weight:600;color:var(--t-200)">${fmtMin(total)}</span>
+        </div>`
+          : ""
+      }
+    </div>
+  </div>`;
+      }
+
+      function tDaily() {
+        return `<div class="card">
+    <div class="card-title">Minutes per Day — Last 7 days (stacked by category)</div>
+    <div class="chart-box tall"><canvas id="ch-daily"></canvas></div>
+  </div>`;
+      }
+
+      function tTrend() {
+        return `<div class="card">
+    <div class="card-title">Daily Tracking Trend — Last 30 days</div>
+    <div class="chart-box tall"><canvas id="ch-trend"></canvas></div>
+  </div>`;
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // VIEW: WEEKLY
+      // ═══════════════════════════════════════════════════════════════
+      function vWeekly() {
+        const w = weekRange(0),
+          pw = weekRange(-1);
+        const wa = actsForRange(w.s, w.e);
+        const pwa = actsForRange(pw.s, pw.e);
+        const wt = totalMin(wa),
+          pwt = totalMin(pwa);
+        const diff = wt - pwt;
+        const wCm = catMap(wa),
+          pwCm = catMap(pwa);
+        const wk = w.s;
+        const cks = S.wChecks[wk] || {};
+
+        const items = [
+          {
+            id: "r1",
+            t: "Do my activities this week reflect my real priorities?",
+          },
+          {
+            id: "r2",
+            t: 'Did I dedicate enough time to my "big rocks" (most important tasks)?',
+          },
+          {
+            id: "r3",
+            t: "Which distractions consumed the most time this week?",
+          },
+          {
+            id: "r4",
+            t: "What activities can I eliminate? (Marie Kondo method)",
+          },
+          { id: "r5", t: "What was my 1% improvement this week?" },
+          { id: "r6", t: "Am I making progress toward my long-term goals?" },
+        ];
+        const nChecked = Object.values(cks).filter(Boolean).length;
+
+        return `<div class="view">
+    <div class="view-header">
+      <h1 class="view-title">Weekly Review</h1>
+      <p class="view-subtitle">${fmtDate(w.s)} — ${fmtDate(w.e)}</p>
+    </div>
+
+    <div class="alert-info">
+      "Spend 20 minutes every Sunday reviewing the week, adjusting your time blocks and planning the next week with clarity." — James Clear
+    </div>
+
+    <div class="g4" style="margin-bottom:16px">
+      <div class="stat-card">
+        <div class="stat-lbl">This Week</div>
+        <div class="stat-val" style="color:var(--brand)">${fmtMin(wt)}</div>
+        <div class="stat-sub">${wa.length} activities</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Last Week</div>
+        <div class="stat-val">${fmtMin(pwt)}</div>
+        <div class="stat-sub">${pwa.length} activities</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Difference</div>
+        <div class="stat-val" style="color:${diff >= 0 ? "var(--emerald)" : "var(--red)"}">
+          ${diff >= 0 ? "+" : ""}${fmtMin(Math.abs(diff))}
+        </div>
+        <div class="stat-sub">${diff >= 0 ? "more" : "less"} than last week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Daily Average</div>
+        <div class="stat-val">${fmtMin(Math.round(wt / 7))}</div>
+        <div class="stat-sub">per day this week</div>
+      </div>
+    </div>
+
+    <div class="g2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title">This Week vs Last Week</div>
+        ${
+          CATS.filter((c) => wCm[c.id] || pwCm[c.id])
+            .map((c) => {
+              const tm = wCm[c.id] || 0,
+                pm = pwCm[c.id] || 0;
+              const mx = Math.max(tm, pm, 1);
+              return `<div style="margin-bottom:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t-300)">
+                <span class="cat-dot" style="background:${c.color}"></span>${c.name}
+              </span>
+              <span style="font-size:11.5px;color:var(--t-500)">${fmtMin(tm)} / prev. ${fmtMin(pm)}</span>
+            </div>
+            <div class="cat-track" style="height:8px">
+              <div class="cat-fill" style="width:${Math.min((tm / mx) * 100, 100).toFixed(1)}%;background:${c.color}"></div>
+            </div>
+          </div>`;
+            })
+            .join("") ||
+          `<p style="color:var(--t-500);font-size:13px">No activities this week</p>`
+        }
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="ck-title">20-Minute Review (${nChecked}/6)</div>
+        ${items
+          .map(
+            (item) => `
+          <div class="ck-item">
+            <input type="checkbox" class="ck-cb" id="${item.id}" ${cks[item.id] ? "checked" : ""}
+              onchange="ckToggle('${wk}','${item.id}',this.checked)">
+            <label for="${item.id}" style="font-size:13px;color:var(--t-300);cursor:pointer;line-height:1.4">${item.t}</label>
+          </div>`,
+          )
+          .join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">168-Hour Perspective</div>
+      <div class="g3" style="text-align:center">
+        <div style="padding:12px">
+          <div style="font-size:30px;font-weight:700;color:var(--brand);letter-spacing:-1px">
+            ${(wt / 60).toFixed(1)}<span style="font-size:14px;color:var(--t-500);font-weight:400;margin-left:4px">h</span>
+          </div>
+          <div style="font-size:12px;color:var(--t-500);margin-top:3px">tracked this week</div>
+        </div>
+        <div style="padding:12px">
+          <div style="font-size:30px;font-weight:700;color:var(--t-300);letter-spacing:-1px">
+            ${(168 - wt / 60).toFixed(1)}<span style="font-size:14px;color:var(--t-500);font-weight:400;margin-left:4px">h</span>
+          </div>
+          <div style="font-size:12px;color:var(--t-500);margin-top:3px">untracked of 168h total</div>
+        </div>
+        <div style="padding:12px">
+          <div style="font-size:30px;font-weight:700;color:var(--emerald);letter-spacing:-1px">
+            ${((wt / 10080) * 100).toFixed(1)}<span style="font-size:14px;color:var(--t-500);font-weight:400;margin-left:2px">%</span>
+          </div>
+          <div style="font-size:12px;color:var(--t-500);margin-top:3px">of the week tracked</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // VIEW: 50-YEAR PROJECTION
+      // ═══════════════════════════════════════════════════════════════
+      function vProjection() {
+        const YEARS = 50;
+        const WPY = 52; // weeks per year
+        const TOTAL_WKS = YEARS * WPY; // 2600 weeks
+
+        // Use current week. If empty, fall back to last week with data
+        const w = weekRange(0);
+        let wa = actsForRange(w.s, w.e);
+
+        // Fallback: use all-time average week if current week is empty
+        let dataSource = "This week";
+        if (totalMin(wa) === 0) {
+          // compute avg week from all activities
+          const dates = [...new Set(S.activities.map((a) => a.date))].sort();
+          if (dates.length > 0) {
+            const firstDate = new Date(dates[0] + "T12:00:00");
+            const lastDate = new Date(dates[dates.length - 1] + "T12:00:00");
+            const weeksCovered = Math.max(
+              1,
+              Math.ceil((lastDate - firstDate) / (7 * 24 * 60 * 60 * 1000)),
+            );
+            // Create virtual "weekly average" activity list
+            const cm = catMap(S.activities);
+            wa = CATS.filter((c) => cm[c.id]).map((c) => ({
+              id: c.id,
+              name: c.name,
+              category: c.id,
+              minutes: Math.round(cm[c.id] / weeksCovered),
+              date: w.s,
+              timestamp: 0,
+              note: "",
+            }));
+            dataSource = "All-time weekly avg.";
+          }
+        }
+
+        const wCm = catMap(wa);
+        const wTotal = totalMin(wa);
+        const catsUsed = CATS.filter((c) => wCm[c.id]).sort(
+          (a, b) => wCm[b.id] - wCm[a.id],
+        );
+
+        if (catsUsed.length === 0) {
+          return `<div class="view">
+      <div class="view-header">
+        <h1 class="view-title">50-Year Projection</h1>
+        <p class="view-subtitle">See how your weekly habits compound over a lifetime</p>
+      </div>
+      <div class="empty" style="padding:60px 20px">
+        ${iTrend().replace("viewBox", 'width="48" height="48" viewBox')}
+        <p>No activity data found.<br>Log your activities in the <strong>Log</strong> tab to see your 50-year projection.</p>
+      </div>
+    </div>`;
+        }
+
+        // Per-category projections
+        const projs = catsUsed.map((c) => {
+          const wMin = wCm[c.id];
+          const totMin = wMin * TOTAL_WKS;
+          const totH = totMin / 60;
+          const totD = totH / 24;
+          const totY = totD / 365.25;
+          return {
+            cat: c,
+            wMin,
+            totMin,
+            totH,
+            totD,
+            totY,
+            wkPct: wMin / Math.max(wTotal, 1),
+          };
+        });
+
+        const totalProjected = projs.reduce((s, p) => s + p.totMin, 0);
+        const totalProjYears = totalProjected / 60 / 24 / 365.25;
+        const topCat = projs[0];
+        const lifeMinutes = YEARS * 365.25 * 24 * 60; // total minutes in 50 years
+
+        const INSIGHT_COLORS = {
+          work: "#74b044",
+          health: "#74b044",
+          learning: "#8b5cf6",
+          leisure: "#f59e0b",
+          home: "#b07cc5",
+          social: "#34d399",
+          sleep: "#565349",
+          other: "#a39e90",
+        };
+
+        return `<div class="view">
+    <div class="view-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+        <div>
+          <h1 class="view-title">50-Year Projection</h1>
+          <p class="view-subtitle">Based on: <strong style="color:var(--brand)">${dataSource}</strong> — If you maintain this exact pattern for 50 years…</p>
+        </div>
+        <span style="font-size:12px;color:var(--t-500);background:var(--bg-800);padding:4px 10px;border-radius:6px">
+          ${TOTAL_WKS.toLocaleString()} weeks · ${(YEARS * 365.25).toLocaleString(undefined, { maximumFractionDigits: 0 })} days
+        </span>
+      </div>
+    </div>
+
+    <div class="g4" style="margin-bottom:16px">
+      <div class="stat-card">
+        <div class="stat-lbl">Weekly Tracked</div>
+        <div class="stat-val" style="color:var(--brand)">${fmtMin(wTotal)}</div>
+        <div class="stat-sub">${(wTotal / 60).toFixed(1)}h per week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">Yearly Tracked</div>
+        <div class="stat-val">${fmtMin(wTotal * WPY)}</div>
+        <div class="stat-sub">${((wTotal * WPY) / 60).toFixed(0)}h per year</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">50-Year Total</div>
+        <div class="stat-val" style="color:var(--brand)">${totalProjYears.toFixed(1)}<small>yr</small></div>
+        <div class="stat-sub">${(totalProjected / 60).toLocaleString(undefined, { maximumFractionDigits: 0 })}h tracked</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">% of Lifetime</div>
+        <div class="stat-val">${((totalProjected / lifeMinutes) * 100).toFixed(1)}<small>%</small></div>
+        <div class="stat-sub">of 50 years tracked</div>
+      </div>
+    </div>
+
+    <div class="sec-lbl">Category Breakdown Over 50 Years</div>
+
+    ${projs
+      .map((p) => {
+        const barW = Math.min(
+          (p.totMin / Math.max(totalProjected, 1)) * 100,
+          100,
+        );
+        const yrs = p.totY.toFixed(1);
+        const days = p.totD.toFixed(0);
+        const hrs = p.totH.toFixed(0);
+        return `<div class="proj-item">
+        <span class="act-dot" style="width:12px;height:12px;background:${p.cat.color}"></span>
+        <div class="proj-body">
+          <div class="proj-cat-name">${p.cat.name}</div>
+          <div class="proj-week-row">${fmtMin(p.wMin)}/week · ${(p.wMin / 60).toFixed(1)}h/week · ${((p.wMin * WPY) / 60).toFixed(0)}h/year</div>
+          <div class="proj-bar-row">
+            <div class="cat-track" style="height:5px">
+              <div class="cat-fill" style="width:${barW.toFixed(1)}%;background:${p.cat.color}"></div>
+            </div>
+          </div>
+        </div>
+        <div class="proj-years">
+          <div class="proj-years-num" style="color:${p.cat.color}">${yrs}</div>
+          <div class="proj-years-lbl">years of life</div>
+          <div style="font-size:11px;color:var(--t-500);margin-top:2px">${Number(days).toLocaleString()} days</div>
+        </div>
+      </div>`;
+      })
+      .join("")}
+
+    <div class="sec-lbl" style="margin-top:28px">Life Insights</div>
+
+    <div class="insight-card">
+      Your top category, <strong>${topCat.cat.name}</strong>, will consume
+      <strong>${topCat.totY.toFixed(1)} years</strong> of your life —
+      that's <strong>${topCat.totD.toFixed(0)} days</strong>
+      (${(topCat.wMin / 60).toFixed(1)}h every single week for 50 years).
+    </div>
+
+    ${
+      projs.find((p) => p.cat.id === "health")
+        ? `
+    <div class="insight-card">
+      You're investing <strong>${fmtMin(wCm["health"] || 0)}/week in Health</strong>.
+      Over 50 years that's <strong>${(((wCm["health"] || 0) * TOTAL_WKS) / 60 / 24 / 365.25).toFixed(1)} years</strong>
+      dedicated to your physical wellbeing — a compounding return on investment.
+    </div>`
+        : ""
+    }
+
+    ${
+      projs.find((p) => p.cat.id === "learning")
+        ? `
+    <div class="insight-card">
+      With <strong>${fmtMin(wCm["learning"] || 0)}/week in Learning</strong> and
+      the 1% improvement rule, the knowledge compounded over
+      50 years is effectively <strong>unlimited</strong> — you'll be
+      learning continuously for ${(((wCm["learning"] || 0) * TOTAL_WKS) / 60 / 24 / 365.25).toFixed(1)} years total.
+    </div>`
+        : ""
+    }
+
+    <div class="insight-card">
+      The <strong>${TOTAL_WKS.toLocaleString()} weeks</strong> ahead of you each contain
+      <strong>10,080 minutes</strong>. You currently track
+      <strong>${wTotal} minutes/week</strong> (${((wTotal / 10080) * 100).toFixed(1)}% of available time).
+      The remaining ${fmtMin(10080 - wTotal)}/week is a blank canvas.
+    </div>
+
+    <div style="margin-top:24px;padding:18px;background:var(--bg-900);border:1px solid var(--bg-800);border-radius:12px;text-align:center">
+      <div style="font-size:13px;color:var(--t-500);margin-bottom:10px">50-Year Life Portrait</div>
+      <div style="display:flex;height:24px;border-radius:8px;overflow:hidden;margin-bottom:10px">
+        ${projs
+          .map(
+            (p) => `
+          <div style="flex:${p.totMin};background:${p.cat.color};position:relative;min-width:2px" title="${p.cat.name}: ${p.totY.toFixed(1)} years"></div>
+        `,
+          )
+          .join("")}
+        <div style="flex:${Math.max(lifeMinutes - totalProjected, 0)};background:var(--bg-700);min-width:2px" title="Untracked"></div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+        ${projs
+          .map(
+            (p) => `
+          <span style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--t-400)">
+            <span style="width:8px;height:8px;border-radius:50%;background:${p.cat.color};display:inline-block"></span>
+            ${p.cat.name} — ${p.totY.toFixed(1)}y
+          </span>
+        `,
+          )
+          .join("")}
+        <span style="display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--t-500)">
+          <span style="width:8px;height:8px;border-radius:50%;background:var(--bg-700);display:inline-block"></span>
+          Untracked
+        </span>
+      </div>
+    </div>
+  </div>`;
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // VIEW: GUIDE
+      // ═══════════════════════════════════════════════════════════════
+      function vGuide() {
+        return `<div class="view">
+    <div class="view-header">
+      <h1 class="view-title">How It Works</h1>
+      <p class="view-subtitle">The 1440 time management system — 6 levels to reclaim your time</p>
+    </div>
+
+    <div class="alert-info">
+      The premise: every day contains exactly <strong>1,440 minutes</strong>. Unlike money, lost time is
+      irrecoverable. This dashboard helps you treat time like a financial budget — audit it, categorize it,
+      invest it intentionally.
+    </div>
+
+    <div style="margin-bottom:8px">
+      ${[
+        {
+          n: 1,
+          title: "The 1440 Budget — Time Awareness",
+          color: "var(--brand)",
+          desc: "Recognize that every day has exactly 1,440 minutes — finite and irrecoverable. After subtracting sleep (~480 min) and basic biological needs (~120 min), you have a <strong>net budget of ~840 minutes</strong> per day. Every minute spent is an investment decision.",
+          tag: "→ Today tab: see your daily gauge",
+        },
+        {
+          n: 2,
+          title: "Audit & Categorize — 7-Day Tracking",
+          color: "var(--emerald)",
+          desc: "Track every activity change for at least 7 consecutive days. Assign each activity to a category (Work, Health, Learning, Leisure, Home, Social, Sleep). The <strong>168-hour week</strong> perspective reveals patterns: you often don't lack time — you lack awareness of where it goes.",
+          tag: "→ Log tab: record activities by category",
+        },
+        {
+          n: 3,
+          title: "Purpose & Intentionality — The Steve Jobs Test",
+          color: "var(--purple)",
+          desc: 'Ask yourself daily: "If today were my last, would I be proud of how I\'m spending my time?" Inspired by Steve Jobs. This filter separates the <strong>urgent from the valuable</strong>. Learning to say "no" to 1,000 distractions is the path to saying "yes" to what truly matters.',
+          tag: "→ Weekly tab: 20-minute review checklist",
+        },
+        {
+          n: 4,
+          title: "Big Rocks First — Priority Scheduling",
+          color: "var(--amber)",
+          desc: "Place your most important projects <strong>first</strong> in your calendar — before the small tasks fill it. If you fill the jar with sand (minor tasks) first, the big rocks (important goals) never fit. Use time-blocking to protect deep work sessions from interruptions.",
+          tag: "→ Schedule your big rocks before logging small tasks",
+        },
+        {
+          n: 5,
+          title: "Elimination — The Marie Kondo Method",
+          color: "var(--orchid)",
+          desc: "Evaluate every commitment in your calendar: does this activity bring <strong>joy or progress</strong>? If not, it's a candidate for elimination. This includes toxic digital habits, energy-draining obligations, and low-value recurring tasks. Creativity thrives in cleared space.",
+          tag: "→ History tab: identify and remove recurring wastes",
+        },
+        {
+          n: 6,
+          title: "Continuous Improvement — Systems Over Goals",
+          color: "var(--cyan)",
+          desc: "Success isn't about hitting a single goal — it's about <strong>systems that keep you in the game</strong>. The 1% Rule: seek a 1% daily improvement in how you manage time. Compounded over a year, this is a 37× improvement. A 20-minute Sunday review is your feedback loop.",
+          tag: "→ Weekly tab: track week-over-week trends",
+        },
+      ]
+        .map(
+          (l) => `
+        <div class="guide-level">
+          <div class="guide-num" style="background:color-mix(in srgb, ${l.color} 15%, transparent);color:${l.color}">${l.n}</div>
+          <div class="guide-body">
+            <div class="guide-title">${l.title}</div>
+            <div class="guide-desc">${l.desc}</div>
+            <span class="guide-tag" style="background:color-mix(in srgb, ${l.color} 12%, transparent);color:${l.color}">${l.tag}</span>
+          </div>
+        </div>
+      `,
+        )
+        .join("")}
+    </div>
+
+    <div class="sec-lbl" style="margin-top:28px">Dashboard Quick Reference</div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-title">Categories</div>
+        ${CATS.map(
+          (c) => `
+          <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bg-800)">
+            <span class="cat-dot" style="background:${c.color};width:10px;height:10px"></span>
+            <span style="font-size:13px;color:var(--t-200);font-weight:500;width:90px">${c.name}</span>
+            <span style="font-size:12px;color:var(--t-500)">${{ work: "deep work, meetings, projects", health: "exercise, sleep, nutrition", learning: "courses, reading, practice", leisure: "entertainment, hobbies, rest", home: "chores, errands, maintenance", social: "family, friends, community", sleep: "nightly sleep", other: "uncategorized activities" }[c.id]}</span>
+          </div>`,
+        ).join("")}
+      </div>
+      <div class="card">
+        <div class="card-title">Key Metrics Explained</div>
+        ${[
+          ["1440 Minutes", "Total minutes in a day — your daily budget"],
+          ["Net Budget", "~840 min/day after sleep & basic needs"],
+          ["168 Hours", "Total hours in a week — the big picture view"],
+          ["2,600 Weeks", "Weeks in 50 years — your projection horizon"],
+          ["1% Rule", "Daily marginal improvement → 37× in one year"],
+          [
+            "Big Rocks",
+            "Your top-priority tasks, blocked first in the calendar",
+          ],
+          ["Weekly Review", "20-min Sunday session to adjust and re-plan"],
+          [
+            "Spark Joy Test",
+            "Marie Kondo: does this activity bring joy or growth?",
+          ],
+        ]
+          .map(
+            ([k, v]) => `
+          <div style="display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid var(--bg-800)">
+            <span style="font-size:12px;font-weight:600;color:var(--brand);width:110px;flex-shrink:0;padding-top:1px">${k}</span>
+            <span style="font-size:12.5px;color:var(--t-400);line-height:1.5">${v}</span>
+          </div>`,
+          )
+          .join("")}
+      </div>
+    </div>
+  </div>`;
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // CHARTS
+      // ═══════════════════════════════════════════════════════════════
+      let _charts = {};
+
+      function destroyCharts() {
+        Object.values(_charts).forEach((c) => {
+          try {
+            c.destroy();
+          } catch (e) {}
+        });
+        _charts = {};
+      }
+
+      function initCharts() {
+        const CT = chartTheme();
+        Chart.defaults.color = CT.defColor;
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        const tab = S.aTab;
+        if (tab === "category") cDonut(CT);
+        if (tab === "daily") cDaily(CT);
+        if (tab === "trend") cTrend(CT);
+      }
+
+      function cDonut(CT) {
+        const el = document.getElementById("ch-donut");
+        if (!el) return;
+        const cm = catMap(S.activities);
+        const cats = CATS.filter((c) => cm[c.id]);
+        if (!cats.length) return;
+
+        _charts.donut = new Chart(el, {
+          type: "doughnut",
+          data: {
+            labels: cats.map((c) => c.name),
+            datasets: [
+              {
+                data: cats.map((c) => cm[c.id]),
+                backgroundColor: cats.map((c) => c.color),
+                borderColor:
+                  document.documentElement.dataset.theme === "light"
+                    ? "#faf8f3"
+                    : "#141413",
+                borderWidth: 3,
+                hoverOffset: 8,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "65%",
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  color: CT.tick,
+                  padding: 14,
+                  font: { size: 12 },
+                  boxWidth: 11,
+                  boxHeight: 11,
+                },
+              },
+              tooltip: {
+                backgroundColor: CT.ttBg,
+                borderColor: CT.ttBord,
+                borderWidth: 1,
+                titleColor: CT.ttTitle,
+                bodyColor: CT.ttBody,
+                callbacks: {
+                  label(ctx) {
+                    const t = ctx.chart.data.datasets[0].data.reduce(
+                      (s, v) => s + v,
+                      0,
+                    );
+                    return ` ${fmtMin(ctx.raw)} (${Math.round((ctx.raw / t) * 100)}%)`;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function cDaily(CT) {
+        const el = document.getElementById("ch-daily");
+        if (!el) return;
+        const days = last7();
+        const datasets = CATS.map((c) => ({
+          label: c.name,
+          data: days.map((d) =>
+            totalMin(actsForDate(d).filter((a) => a.category === c.id)),
+          ),
+          backgroundColor: c.color,
+          borderRadius: 4,
+          borderSkipped: false,
+        })).filter((ds) => ds.data.some((v) => v > 0));
+
+        _charts.daily = new Chart(el, {
+          type: "bar",
+          data: { labels: days.map((d) => fmtDate(d)), datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                stacked: true,
+                grid: { color: CT.grid },
+                ticks: { color: CT.tick, font: { size: 11 } },
+              },
+              y: {
+                stacked: true,
+                grid: { color: CT.grid },
+                ticks: {
+                  color: CT.tick,
+                  font: { size: 11 },
+                  callback: (v) => fmtMin(v),
+                },
+              },
+            },
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  color: CT.tick,
+                  font: { size: 12 },
+                  boxWidth: 11,
+                  boxHeight: 11,
+                  padding: 12,
+                },
+              },
+              tooltip: {
+                backgroundColor: CT.ttBg,
+                borderColor: CT.ttBord,
+                borderWidth: 1,
+                titleColor: CT.ttTitle,
+                bodyColor: CT.ttBody,
+                callbacks: {
+                  label(ctx) {
+                    return ` ${ctx.dataset.label}: ${fmtMin(ctx.raw)}`;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function cTrend(CT) {
+        const el = document.getElementById("ch-trend");
+        if (!el) return;
+        const days = Array.from({ length: 30 }, (_, i) => {
+          const d = new Date();
+          d.setDate(d.getDate() - (29 - i));
+          return d.toISOString().slice(0, 10);
+        });
+        const data = days.map((d) => totalMin(actsForDate(d)));
+
+        _charts.trend = new Chart(el, {
+          type: "line",
+          data: {
+            labels: days.map((d, i) => (i % 5 === 0 ? fmtDate(d) : "")),
+            datasets: [
+              {
+                label: "Minutes tracked",
+                data,
+                fill: true,
+                tension: 0.35,
+                borderColor: "#74b044",
+                borderWidth: 2,
+                backgroundColor: "rgba(34,197,94,.1)",
+                pointRadius: 3,
+                pointBackgroundColor: "#74b044",
+                pointBorderColor:
+                  document.documentElement.dataset.theme === "light"
+                    ? "#faf8f3"
+                    : "#141413",
+                pointBorderWidth: 2,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: {
+                grid: { color: CT.grid },
+                ticks: { color: CT.tick, font: { size: 11 }, maxTicksLimit: 8 },
+              },
+              y: {
+                grid: { color: CT.grid },
+                ticks: {
+                  color: CT.tick,
+                  font: { size: 11 },
+                  callback: (v) => fmtMin(v),
+                },
+              },
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: CT.ttBg,
+                borderColor: CT.ttBord,
+                borderWidth: 1,
+                titleColor: CT.ttTitle,
+                bodyColor: CT.ttBody,
+                callbacks: {
+                  title(items) {
+                    return days[items[0].dataIndex];
+                  },
+                  label(ctx) {
+                    return ` ${fmtMin(ctx.raw)}`;
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // EVENT HANDLERS
+      // ═══════════════════════════════════════════════════════════════
+      function pickCat(id) {
+        document.getElementById("f-cat").value = id;
+        document
+          .querySelectorAll(".chip")
+          .forEach((b) => b.classList.toggle("on", b.dataset.cat === id));
+      }
+
+      function setUnit(unit) {
+        const el = document.getElementById("f-dur");
+        const cur = parseFloat(el?.value || "0");
+        const prev = S.unit;
+        S.unit = unit;
+        if (el && cur > 0) {
+          el.value =
+            unit === "hr" && prev === "min"
+              ? +(cur / 60).toFixed(2)
+              : unit === "min" && prev === "hr"
+                ? Math.round(cur * 60)
+                : cur;
+        }
+        document.getElementById("u-min").classList.toggle("on", unit === "min");
+        document.getElementById("u-hr").classList.toggle("on", unit === "hr");
+        if (el) {
+          el.step = unit === "min" ? 1 : 0.25;
+          el.placeholder = unit === "min" ? "e.g. 90" : "e.g. 1.5";
+        }
+        previewDur();
+      }
+
+      function previewDur() {
+        const val = parseFloat(document.getElementById("f-dur")?.value || "0");
+        const el = document.getElementById("dur-prev");
+        if (!el) return;
+        if (!val || val <= 0) {
+          el.textContent = "";
+          return;
+        }
+        const min = S.unit === "hr" ? Math.round(val * 60) : Math.round(val);
+        el.textContent =
+          S.unit === "hr"
+            ? `= ${fmtMin(min)}`
+            : `= ${(val / 60).toFixed(2).replace(/\.?0+$/, "")}h`;
+      }
+
+      function submitAct(e) {
+        e.preventDefault();
+        const name = document.getElementById("f-name").value.trim();
+        const category = document.getElementById("f-cat").value;
+        const durRaw = parseFloat(document.getElementById("f-dur").value);
+        const date = document.getElementById("f-date").value || today();
+        const note = document.getElementById("f-note").value.trim();
+
+        if (!name) return toast("Enter an activity name");
+        if (!category) return toast("Select a category");
+        if (!durRaw || durRaw <= 0) return toast("Enter a valid duration");
+
+        const minutes =
+          S.unit === "hr" ? Math.round(durRaw * 60) : Math.round(durRaw);
+
+        if (S.editId) {
+          const idx = S.activities.findIndex((a) => a.id === S.editId);
+          if (idx >= 0)
+            S.activities[idx] = {
+              ...S.activities[idx],
+              name,
+              category,
+              minutes,
+              date,
+              note,
+            };
+          S.editId = null;
+          toast("Activity updated");
+        } else {
+          S.activities.push({
+            id: uid(),
+            name,
+            category,
+            minutes,
+            date,
+            note,
+            timestamp: Date.now(),
+          });
+          toast(`Logged: ${fmtMin(minutes)} · ${name}`);
+        }
+        persist();
+        go("today");
+      }
+
+      function delAct(id) {
+        if (!confirm("Delete this activity?")) return;
+        S.activities = S.activities.filter((a) => a.id !== id);
+        persist();
+        toast("Activity deleted");
+        render();
+      }
+
+      function startEdit(id) {
+        S.editId = id;
+        go("log");
+      }
+      function cancelEdit() {
+        S.editId = null;
+        go("history");
+      }
+
+      function setHF(key, val) {
+        S.histF[key] = val;
+        render();
+      }
+      function clearHF() {
+        S.histF = { cat: "", from: "", to: "" };
+        render();
+      }
+      function setATab(tab) {
+        S.aTab = tab;
+        render();
+      }
+
+      function ckToggle(wk, id, checked) {
+        if (!S.wChecks[wk]) S.wChecks[wk] = {};
+        S.wChecks[wk][id] = checked;
+        persist();
+        const n = Object.values(S.wChecks[wk]).filter(Boolean).length;
+        const el = document.getElementById("ck-title");
+        if (el) el.textContent = `20-Minute Review (${n}/6)`;
+      }
+
+      // ═══════════════════════════════════════════════════════════════
+      // INIT
+      // ═══════════════════════════════════════════════════════════════
+      loadTheme();
+      load();
+      render();
+    </script>
+  </body>
+</html>
